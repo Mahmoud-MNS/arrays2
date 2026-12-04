@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070917">
+  <title>ركّب الأراي | مختبر المصفوفات</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle, #c0cbff44 1px, transparent 1.5px) 2px 6px / 73px 69px,
+        radial-gradient(ellipse at 12% 10%, #103e51, transparent 34rem),
+        radial-gradient(ellipse at 95% 35%, #352458, transparent 40rem),
+        #070917;
+    }
+
+    main { padding-bottom: 3rem; }
+
+    .game-intro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block: clamp(1.7rem, 5vw, 3.2rem);
+    }
+
+    .game-intro h1 {
+      color: var(--ink);
+      text-shadow: 0 0 26px #58f6dc66;
+    }
+
+    .game-intro p, .game-panel p {
+      margin-top: .5rem;
+      color: var(--muted);
+    }
+
+    .game-badge {
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      width: clamp(3rem, 10vw, 5.5rem);
+      aspect-ratio: 1;
+      border: 2px solid var(--mint);
+      border-radius: 25%;
+      background: linear-gradient(145deg, #27585e, #25234d);
+      color: var(--mint);
+      box-shadow: 0 6px var(--shadow), 0 0 23px #58f6dc70;
+      font: 700 clamp(1rem, 4vw, 2rem) var(--mono);
+      transform: rotate(-9deg);
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      align-items: start;
+      gap: 1rem;
+    }
+
+    .game-panel {
+      min-width: 0;
+      margin: 0;
+      padding: clamp(.85rem, 3vw, 1.35rem);
+      border: 2px solid var(--rim);
+      border-radius: 1rem;
+      background: linear-gradient(145deg, #242853, #10152d 75%);
+      box-shadow: 0 7px var(--shadow);
+    }
+
+    .game-panel.console {
+      background:
+        radial-gradient(circle, #b1b8ff25 1px, transparent 1.5px) 0 0 / 17px 17px,
+        radial-gradient(ellipse at 50% 0, #354579, #151733 78%);
+    }
+
+    .game-panel h2 { font-size: clamp(1.25rem, 3vw, 1.65rem); }
+
+    .mission-header, .game-controls {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+
+    .mission-header { justify-content: space-between; }
+
+    #stage {
+      color: var(--gold);
+      font: 700 1rem var(--mono);
+    }
+
+    .game-panel pre {
+      margin-top: .85rem;
+      border: 1px solid var(--rim);
+      border-radius: .65rem;
+      background: var(--screen);
+      color: #b6fff1;
+    }
+
+    .slots, .pieces {
+      display: grid;
+      gap: clamp(.3rem, 1.4vw, .65rem);
+      margin-top: .8rem;
+    }
+
+    .slots { grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr)); }
+    .pieces { grid-template-columns: repeat(auto-fit, minmax(3.1rem, 1fr)); }
+
+    .slot, .piece {
+      display: grid;
+      place-content: center;
+      min-width: 0;
+      min-height: 3rem;
+      padding: .25rem .1rem;
+      border: 2px solid #7280be;
+      border-radius: .7rem;
+      background: #0a1027;
+      color: var(--ink);
+      box-shadow: 0 5px var(--shadow), inset 0 1px #fff3;
+      font-family: var(--mono);
+      text-align: center;
+    }
+
+    .slot { min-height: 4.1rem; border-style: dashed; }
+    .slot small { color: var(--muted); font-size: clamp(.63rem, 2.5vw, .78rem); }
+    .slot strong { color: var(--mint); font-size: 1.25rem; }
+    .slot.filled { border-style: solid; background: linear-gradient(145deg, #234864, #131c3b); }
+    .slot.good, .slot.hot { border-color: var(--mint); box-shadow: 0 0 13px #58f6dc70; }
+    .slot.bad { border-color: var(--rose); background: #492442; }
+
+    .piece {
+      border-color: #fff1a7;
+      background: linear-gradient(150deg, #fff097, #f8b747 76%);
+      color: #321b00;
+      font-size: 1.15rem;
+      font-weight: 700;
+      box-shadow: 0 5px #8d4a22, inset 0 1px #fffb;
+    }
+
+    .piece[aria-pressed="true"] {
+      border-color: var(--mint);
+      box-shadow: 0 5px #8d4a22, 0 0 18px var(--mint);
+    }
+
+    .piece:active { transform: translateY(3px); }
+    .game-board button:disabled { cursor: default; }
+    .game-controls button:disabled { opacity: .5; }
+    .tray-title, .game-controls { margin-top: 1.2rem; }
+    .game-panel .hint { color: var(--gold); }
+    .game-panel.online { border-color: var(--mint); box-shadow: 0 0 24px #58f6dc55; }
+
+    .victory h2 { color: var(--gold); }
+    .victory .button { margin-top: .8rem; }
+
+    @media (max-width: 740px) {
+      .game-board { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 480px) {
+      .game-controls .button { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap header">
+    <a class="brand" href="index.html">
+      <span class="logo" dir="ltr" aria-hidden="true">[ ]</span>
+      <span>مختبر المصفوفات <bdi dir="ltr">C++</bdi></span>
+    </a>
+    <a class="button" href="practice.html">الأسئلة</a>
+  </header>
+
+  <main class="wrap">
+    <section class="game-intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">ركّب الأراي</h1>
+        <p>تتبّع الكود سطر سطر ، وبعدين ركّب القيم زي ما بتصير بعد آخر سطر</p>
+      </div>
+      <span class="game-badge" dir="ltr" aria-hidden="true">[ ]</span>
+    </section>
+
+    <div class="game-board" id="board" hidden>
+      <section class="game-panel" aria-labelledby="mission-title">
+        <div class="mission-header">
+          <h2 id="mission-title" tabindex="-1"></h2>
+          <span id="stage" dir="ltr"></span>
+        </div>
+        <p id="mission-text"></p>
+        <pre dir="ltr" tabindex="0"><code id="source"></code></pre>
+      </section>
+
+      <section class="game-panel console" id="console" aria-labelledby="console-title">
+        <h2 id="console-title">لوحة الخانات</h2>
+        <p>اسحب القطعة عالخانة ، أو اكبس عالقطعة وبعدين عالخانة</p>
+        <div class="slots" id="slots" dir="ltr" role="group" aria-label="خانات الأراي"></div>
+
+        <h2 class="tray-title">قطع الأرقام</h2>
+        <div class="pieces" id="pieces" dir="ltr" role="group" aria-label="قطع الأرقام"></div>
+
+        <div class="game-controls">
+          <button type="button" class="button gold" id="check">افحص التركيب</button>
+          <button type="button" class="button" id="clear">فرّغ الخانات</button>
+          <button type="button" class="button gold" id="next" hidden></button>
+        </div>
+
+        <p class="feedback" id="feedback" role="status"></p>
+        <p class="hint" id="hint" hidden></p>
+      </section>
+    </div>
+
+   <section class="game-panel victory" id="victory" aria-labelledby="victory-title" hidden>
+  <h2 id="victory-title" tabindex="-1">خلصت التدريب</h2>
+  <p>حلّيت ١٠ من ١٠ جولات</p>
+  <button type="button" class="button" id="restart">عيد التدريب</button>
+</section>
+
+    <noscript>شغّل JavaScript عشان تلعب</noscript>
+  </main>
+
+  <footer class="wrap community" aria-labelledby="community-title">
+  <div>
+    <h2 id="community-title" lang="en" dir="ltr">Our Community</h2>
+
+    <a
+      class="button gold"
+      href="https://chat.whatsapp.com/Kfh5KZkR3H5EGbZEELLpgW"
+      target="_blank"
+      rel="noopener noreferrer"
+      style="margin-top: .85rem"
+    >إنضم</a>
+  </div>
+
+  <span class="community-token" aria-hidden="true">☎</span>
+</footer>
+
+  <script>
+    
+        const missions = [
+      {
+        title: "القيمة اللي اختفت",
+        text: "انتبه للقيمة اللي بتتغير قبل ما تقراها مرة ثانية",
+        code: `int a[] = {4, 7, 2, 9};
+int temp = a[1];
+a[1] = a[3] - a[0];
+a[3] = a[2] + temp;
+a[0] = a[1] + a[2];
+a[2] = a[3] - a[0];`,
+        columns: 4,
+        answer: [7, 5, 2, 9],
+        pieces: [9, 4, 7, 2, 5, 11],
+        hint: "قيمة temp بتضل 7 ، حتى بعد ما تتغير الخانة اللي أخذنا منها القيمة"
+      },
+      {
+        title: "الخانات اللي ما عبيناها",
+        text: "اكتب القيم الأربع أول شي ، وبعدين بلش التعديلات",
+        code: `int a[4] = {6, 2};
+a[2] = a[0] - a[1];
+a[0] = a[3];
+a[3] = a[2] + a[1];`,
+        columns: 4,
+        answer: [0, 2, 4, 6],
+        pieces: [4, 6, 1, 0, 8, 2],
+        hint: "وقت التعريف عطينا أول خانتين قيم ، فالخانتين الباقيات ببلشوا من صفر"
+      },
+      {
+        title: "حاول يبدّل الخانتين",
+        text: "تتبّع اللي صار بالكود حتى لو الناتج طلع غير اللي كنت متوقعه",
+        code: `int a[] = {3, 5, 8};
+a[0] = a[2];
+a[2] = a[0];
+a[1] = a[0] + a[2];`,
+        columns: 3,
+        answer: [8, 16, 8],
+        pieces: [3, 8, 11, 5, 16, 13],
+        hint: "لما وصلنا للسطر اللي بغيّر a[2] ، كانت قيمة a[0] القديمة راحت"
+      },
+      {
+        title: "قيمة جوّا الأقواس",
+        text: "قبل ما تعدّل أي خانة ، احسب الرقم اللي بين الأقواس",
+        code: `int a[] = {2, 4, 1, 7};
+int i = a[0];
+a[i] = a[i] + a[3];
+a[i - 1] = a[i] - a[0];`,
+        columns: 4,
+        answer: [2, 6, 8, 7],
+        pieces: [7, 4, 2, 9, 6, 8, 1],
+        hint: "قيمة i هي 2 ، والسطر الأخير بقرأ a[2] بعد ما تغيرت"
+      },
+      {
+        title: "لفة بتأثر عاللي بعدها",
+        text: "حدّث قيم الأراي بعد كل لفة قبل ما تنتقل للخانة اللي بعدها",
+        code: `int a[] = {3, 5, 2, 4, 1};
+
+for (int i = 1; i < 5; i++) {
+    a[i] += a[i - 1];
+}
+
+a[0] = a[4] - a[2];
+a[3] -= a[1];`,
+        columns: 5,
+        answer: [5, 8, 10, 6, 15],
+        pieces: [15, 5, 14, 8, 6, 10, 3],
+        hint: "أول لفة بتخلي a[1] تساوي 8 ، واللفة اللي بعدها بتستخدم الـ 8"
+      },
+      {
+        title: "من آخر خانة",
+        text: "انتبه من وين بتبلش الحلقة وبأي اتجاه بتمشي",
+        code: `int a[] = {2, 4, 6, 8};
+
+for (int i = 3; i > 0; i--) {
+    a[i] = a[i - 1];
+}
+
+a[0] = a[3] + 1;`,
+        columns: 4,
+        answer: [7, 2, 4, 6],
+        pieces: [2, 8, 7, 4, 3, 6],
+        hint: "أول لفة بتنسخ قيمة a[2] لآخر خانة ، وقيمة a[2] وقتها لسا 6"
+      },
+      {
+        title: "خانة آه وخانة لأ",
+        text: "شوف مين بتزوره الحلقة ومين بتتركه زي ما هو",
+        code: `int a[] = {3, 8, 2, 6, 4};
+
+for (int i = 0; i < 5; i += 2) {
+    a[i] += 3;
+}
+
+a[1] = a[4] - a[2];`,
+        columns: 5,
+        answer: [6, 2, 5, 6, 7],
+        pieces: [8, 2, 11, 7, 5, 3, 6],
+        hint: "الحلقة بتزور 0 و2 و4 ، والسطر الأخير بقرأ القيم بعد الحلقة"
+      },
+      {
+        title: "احسب قبل الإضافة",
+        text: "كل لفة فيها شغلتين ، شوف أي وحدة بتصير أول",
+        code: `int a[] = {2, 5, 3, 7};
+int sum = 0;
+
+for (int i = 0; i < 4; i++) {
+    sum += a[i];
+    a[i] = sum - a[i];
+}`,
+        columns: 4,
+        answer: [0, 2, 7, 10],
+        pieces: [5, 10, 0, 17, 7, 2, 3],
+        hint: "بكل لفة قيمة الخانة بتنضاف لـ sum قبل ما تتغير الخانة نفسها"
+      },
+      {
+        title: "من صف لصف",
+        text: "أول رقم للصف والثاني للعمود ، وكمّل القيم الناقصة قبل ما تبلش",
+        code: `int a[2][3] = {{5, 2}, {7}};
+
+a[0][2] = a[1][0] - a[0][1];
+a[1][1] = a[0][2] + a[1][2];
+a[1][0] = a[0][0] - a[1][1];`,
+        columns: 3,
+        answer: [5, 2, 5, 0, 5, 0],
+        pieces: [7, 0, 2, 10, 5, 3],
+        hint: "الصف الأول ببلش 5 و2 و0 ، والصف الثاني ببلش 7 و0 و0"
+      },
+      {
+        title: "ركّب الصفين",
+        text: "تتبّع الصفين بعد كل لفة ، وبتقدر تستخدم نفس القطعة بأكثر من خانة",
+        code: `int a[2][3] = {
+    {2, 4, 6},
+    {1, 3, 5}
+};
+
+for (int col = 0; col < 3; col++) {
+    a[1][col] += a[0][2 - col];
+    if (col < 2) {
+        a[0][col + 1] = a[1][col] - col;
+    }
+}
+
+a[0][0] = a[1][2] - a[0][1];`,
+        columns: 3,
+        answer: [0, 7, 9, 7, 10, 7],
+        pieces: [7, 9, 6, 0, 2, 10, 8],
+        hint: "بأول لفة a[1][0] بتصير 7 وبعدها a[0][1] بتصير 7 كمان ، استخدم القيم الجديدة باللفة اللي بعدها"
+      }
+    ];
+
+    const byId = (id) => document.getElementById(id);
+    const slots = byId("slots");
+    const pieces = byId("pieces");
+    const feedback = byId("feedback");
+    const hint = byId("hint");
+    const check = byId("check");
+    const clear = byId("clear");
+    const next = byId("next");
+    const board = byId("board");
+    const consolePanel = byId("console");
+    const victory = byId("victory");
+    const dragType = "application/x-array-piece";
+
+    let missionIndex = 0;
+    let selected = null;
+    let attempts = 0;
+    let placements = [];
+    let complete = false;
+
+    function selectPiece(value) {
+      selected = value;
+
+      for (const piece of pieces.children) {
+        const pressed = Number(piece.dataset.value) === value;
+        piece.setAttribute("aria-pressed", String(pressed));
+      }
+    }
+
+    function place(index, value) {
+      if (complete) return;
+
+      placements[index] = value;
+      const slot = slots.children[index];
+      slot.querySelector("strong").textContent = value === null ? "–" : value;
+      slot.classList.toggle("filled", value !== null);
+      slot.classList.remove("good", "bad");
+
+      const description = value === null ? "فاضية" : `القيمة ${value}`;
+      slot.setAttribute("aria-label", `${slot.dataset.label} ، ${description}`);
+    }
+
+    function makeSlot(index, label) {
+      const slot = document.createElement("button");
+      const address = document.createElement("small");
+      const value = document.createElement("strong");
+
+      slot.type = "button";
+      slot.className = "slot";
+      slot.dataset.label = label;
+      address.textContent = label;
+      slot.append(address, value);
+
+      slot.addEventListener("click", () => {
+        if (selected === null) {
+          feedback.textContent = "اختار قطعة من تحت بالأول";
+          return;
+        }
+
+        place(index, selected);
+        feedback.textContent = "";
+      });
+
+      slot.addEventListener("keydown", (event) => {
+        if (event.key === "Delete" || event.key === "Backspace") {
+          event.preventDefault();
+          place(index, null);
+        }
+      });
+
+      slot.addEventListener("dragover", (event) => {
+        if (complete || !event.dataTransfer.types.includes(dragType)) return;
+
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+        slot.classList.add("hot");
+      });
+
+      slot.addEventListener("dragleave", () => slot.classList.remove("hot"));
+
+      slot.addEventListener("drop", (event) => {
+        event.preventDefault();
+        slot.classList.remove("hot");
+
+        const raw = event.dataTransfer.getData(dragType);
+        const number = Number(raw);
+
+        if (raw && missions[missionIndex].pieces.includes(number)) {
+          selectPiece(number);
+          place(index, number);
+          feedback.textContent = "";
+        }
+      });
+
+      return slot;
+    }
+
+    function makePiece(value) {
+      const piece = document.createElement("button");
+      piece.type = "button";
+      piece.className = "piece";
+      piece.draggable = true;
+      piece.dataset.value = value;
+      piece.textContent = value;
+      piece.setAttribute("aria-pressed", "false");
+
+      piece.addEventListener("click", () => {
+        selectPiece(value);
+        feedback.textContent = `اخترت ${value} ، هسا اكبس عالخانة`;
+      });
+
+      piece.addEventListener("dragstart", (event) => {
+        selectPiece(value);
+        event.dataTransfer.effectAllowed = "copy";
+        event.dataTransfer.setData(dragType, String(value));
+      });
+
+      piece.addEventListener("dragend", () => {
+        for (const slot of slots.children) {
+          slot.classList.remove("hot");
+        }
+      });
+            let touchDrag = null;
+      let skipTouchClick = false;
+
+      function updateTouchTarget(x, y) {
+        const target = document.elementFromPoint(x, y)?.closest(".slot");
+        const slot = target?.parentElement === slots ? target : null;
+
+        touchDrag.slot?.classList.remove("hot");
+        touchDrag.slot = slot;
+        slot?.classList.add("hot");
+
+        if (touchDrag.preview) {
+          touchDrag.preview.style.left = `${x}px`;
+          touchDrag.preview.style.top = `${y}px`;
+        }
+      }
+
+      function clearTouchDrag() {
+        touchDrag?.slot?.classList.remove("hot");
+        touchDrag?.preview?.remove();
+        touchDrag = null;
+      }
+
+      piece.addEventListener("pointerdown", (event) => {
+        skipTouchClick = false;
+        if (event.pointerType !== "touch" || !event.isPrimary || complete) return;
+
+        touchDrag = {
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          slot: null,
+          preview: null
+        };
+
+        piece.setPointerCapture(event.pointerId);
+      });
+
+      piece.addEventListener("pointermove", (event) => {
+        if (touchDrag?.id !== event.pointerId) return;
+
+        if (!touchDrag.preview) {
+          const distance = Math.hypot(
+            event.clientX - touchDrag.x,
+            event.clientY - touchDrag.y
+          );
+
+          if (distance < 8) return;
+
+          selectPiece(value);
+          const preview = document.createElement("span");
+          preview.className = "piece touch-preview";
+          preview.textContent = value;
+          preview.setAttribute("aria-hidden", "true");
+          document.body.append(preview);
+          touchDrag.preview = preview;
+        }
+
+        updateTouchTarget(event.clientX, event.clientY);
+      });
+
+      piece.addEventListener("pointerup", (event) => {
+        if (touchDrag?.id !== event.pointerId) return;
+
+        if (touchDrag.preview) {
+          skipTouchClick = true;
+          updateTouchTarget(event.clientX, event.clientY);
+
+          const slotIndex = [...slots.children].indexOf(touchDrag.slot);
+
+          if (slotIndex >= 0) {
+            place(slotIndex, value);
+            feedback.textContent = "";
+          }
+        }
+
+        clearTouchDrag();
+      });
+
+      function cancelTouchDrag(event) {
+        if (touchDrag?.id === event.pointerId) clearTouchDrag();
+      }
+
+      piece.addEventListener("pointercancel", cancelTouchDrag);
+      piece.addEventListener("lostpointercapture", cancelTouchDrag);
+
+      piece.addEventListener("dragstart", (event) => {
+        if (touchDrag) event.preventDefault();
+      });
+
+      piece.addEventListener("click", (event) => {
+        if (!skipTouchClick || event.detail === 0) return;
+
+        skipTouchClick = false;
+        event.stopImmediatePropagation();
+      }, true);
+      return piece;
+    }
+
+    function loadMission(index, moveFocus = true) {
+      missionIndex = index;
+      const mission = missions[index];
+      const isMatrix = mission.answer.length > mission.columns;
+
+      selected = null;
+      attempts = 0;
+      complete = false;
+      placements = Array(mission.answer.length).fill(null);
+
+      byId("mission-title").textContent = mission.title;
+      byId("stage").textContent = `${index + 1} / ${missions.length}`;
+      byId("mission-text").textContent = mission.text;
+      byId("source").textContent = mission.code;
+      slots.style.setProperty("--columns", mission.columns);
+
+      slots.replaceChildren(...placements.map((_, slotIndex) => {
+        const row = Math.floor(slotIndex / mission.columns);
+        const column = slotIndex % mission.columns;
+        const label = isMatrix ? `[${row}][${column}]` : `[${slotIndex}]`;
+        return makeSlot(slotIndex, label);
+      }));
+
+      pieces.replaceChildren(...mission.pieces.map(makePiece));
+      placements.forEach((value, slotIndex) => place(slotIndex, value));
+
+      consolePanel.classList.remove("online");
+      feedback.textContent = "";
+      hint.textContent = mission.hint;
+      hint.hidden = true;
+      check.disabled = false;
+      clear.disabled = false;
+      next.hidden = true;
+      board.hidden = false;
+
+      if (moveFocus) byId("mission-title").focus();
+    }
+
+    clear.addEventListener("click", () => {
+      placements.forEach((_, index) => place(index, null));
+      selectPiece(null);
+      feedback.textContent = "الخانات فاضية ، جرّب من جديد";
+    });
+
+    check.addEventListener("click", () => {
+      if (placements.includes(null)) {
+        feedback.textContent = "عبّي كل الخانات قبل الفحص";
+        return;
+      }
+
+      const answer = missions[missionIndex].answer;
+      const matches = placements.map((value, index) => value === answer[index]);
+
+      matches.forEach((match, index) => {
+        slots.children[index].classList.toggle("good", match);
+        slots.children[index].classList.toggle("bad", !match);
+      });
+
+      const correctCount = matches.filter(Boolean).length;
+
+      if (correctCount !== matches.length) {
+        attempts++;
+        feedback.textContent = `صح ${correctCount} من ${matches.length} ، راجع الخانات اللي ضوت وردي`;
+        hint.hidden = attempts < 2;
+        return;
+      }
+
+      complete = true;
+      consolePanel.classList.add("online");
+      feedback.textContent = "تمام ، كل القيم بمكانها";
+      hint.hidden = true;
+      check.disabled = true;
+      clear.disabled = true;
+
+      for (const button of [...slots.children, ...pieces.children]) {
+        button.disabled = true;
+        button.draggable = false;
+      }
+
+      next.hidden = false;
+      next.textContent = missionIndex + 1 < missions.length
+  ? "الجولة التالية"
+  : "إنهاء التدريب";
+      next.focus();
+    });
+
+    next.addEventListener("click", () => {
+      if (missionIndex + 1 < missions.length) {
+        loadMission(missionIndex + 1);
+        return;
+      }
+
+      board.hidden = true;
+      victory.hidden = false;
+      byId("victory-title").focus();
+    });
+
+    byId("restart").addEventListener("click", () => {
+      victory.hidden = true;
+      loadMission(0);
+    });
+
+    loadMission(0, false);
+  </script>
+
+    <style>
+  .trace-toggle {
+    margin-top: .9rem;
+  }
+
+  .trace-panel {
+    margin-top: 1.15rem;
+    padding: clamp(.85rem, 3vw, 1.35rem);
+    border: 2px solid #58f6dc;
+    border-radius: 1rem;
+    background: linear-gradient(145deg, #1d3654, #10152d 75%);
+    box-shadow: 0 6px #030611, 0 0 24px #58f6dc30;
+  }
+
+  .trace-panel h2 {
+    margin: 0 0 .85rem;
+    font-size: clamp(1.25rem, 4vw, 1.7rem);
+  }
+
+  .trace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .trace-code {
+    margin: 0;
+    padding: .5rem;
+    border: 1px solid #505d9c;
+    border-radius: .65rem;
+    background: #080e21;
+  }
+
+  .trace-line {
+    display: block;
+    min-width: max-content;
+    min-height: 1.75em;
+    padding-inline: .5rem;
+  }
+
+  .trace-line.active {
+    border-left: 3px solid #58f6dc;
+    background: #18434c;
+    color: #eefffa;
+  }
+
+  .trace-memory {
+    display: grid;
+    grid-template-columns: repeat(var(--trace-columns, 4), minmax(0, 1fr));
+    gap: .35rem;
+  }
+
+  .trace-cell {
+    display: grid;
+    place-items: center;
+    min-height: 3.65rem;
+    padding: .25rem .1rem;
+    border: 1px solid #6574b5;
+    border-radius: .55rem;
+    background: #151f45;
+    font-family: var(--mono);
+  }
+
+  .trace-cell small {
+    color: #c5cee7;
+    font-size: .72rem;
+  }
+
+  .trace-cell.changed {
+    border-color: #58f6dc;
+    background: #15574f;
+    box-shadow: 0 0 14px #58f6dc65;
+  }
+
+  .trace-note {
+    min-height: 3em;
+    margin-top: .65rem;
+    color: #e0efff;
+  }
+
+  .trace-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem;
+    margin-top: .7rem;
+  }
+
+  .trace-controls button:disabled {
+    opacity: .5;
+    cursor: default;
+  }
+
+  @media (max-width: 740px) {
+    .trace-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  #console.online .game-controls {
+  display: none;
+}
+
+.trace-actions {
+  display: grid;
+  gap: .8rem;
+  margin-top: 1.15rem;
+}
+
+.trace-actions:has(> [hidden] + [hidden]) {
+  display: none;
+}
+
+.trace-actions .trace-toggle {
+  width: 100%;
+  min-height: 3.45rem;
+  margin: 0;
+  border-color: #fff0a5;
+  background: linear-gradient(160deg, #fff097, #ffd25a 55%, #f5ad34);
+  color: #281500;
+  box-shadow: 0 5px #985615, 0 0 18px #ffd25a45;
+  font-size: 1.15rem;
+}
+
+.trace-actions #next {
+  width: 100%;
+  min-height: 2.85rem;
+  border-color: #58f6dc;
+  background: linear-gradient(150deg, #214458, #141d38);
+  color: #e9fffb;
+  box-shadow: 0 4px #050818;
+}
+
+.piece {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.piece.touch-preview {
+  position: fixed;
+  z-index: 9999;
+  width: 3.25rem;
+  height: 3.25rem;
+  min-height: 0;
+  margin: 0;
+  pointer-events: none;
+  transform: translate(-50%, -115%);
+  box-shadow: 0 5px #8d4a22, 0 0 18px #58f6dc88;
+}
+
+</style>
+
+<script>
+(() => {
+  // كل خطوة فيها رقم سطر الكود ، أرقام الخانات المتغيرة ، والقيم الجديدة
+  // خانات الجدول منعدها صف صف من الشمال لليمين
+  const walks = [
+    {
+      start: [4, 7, 2, 9],
+      steps: [
+        [2, [], "حفظنا 7 في temp"],
+        [3, [[1, 5]], "حسبنا 9 - 4 فصارت a[1] تساوي 5"],
+        [4, [[3, 9]], "حسبنا 2 + 7 فبقيت a[3] تساوي 9"],
+        [5, [[0, 7]], "جمعنا 5 و2 فصارت a[0] تساوي 7"],
+        [6, [[2, 2]], "حسبنا 9 - 7 فبقيت a[2] تساوي 2"]
+      ]
+    },
+    {
+      start: [6, 2, 0, 0],
+      steps: [
+        [2, [[2, 4]], "حسبنا 6 - 2 وخزّنا 4 بالخانة الثالثة"],
+        [3, [[0, 0]], "نسخنا صفر من آخر خانة لأول خانة"],
+        [4, [[3, 6]], "جمعنا 4 و2 وخزّنا 6 بآخر خانة"]
+      ]
+    },
+    {
+      start: [3, 5, 8],
+      steps: [
+        [2, [[0, 8]], "نسخنا 8 لأول خانة ، فقيمة 3 راحت"],
+        [3, [[2, 8]], "قرأنا أول خانة بعد التعديل ، فقيمة آخر خانة ضلت 8"],
+        [4, [[1, 16]], "جمعنا 8 و8 فصارت الخانة الثانية 16"]
+      ]
+    },
+    {
+      start: [2, 4, 1, 7],
+      steps: [
+        [2, [], "قرأنا a[0] فصارت قيمة i هي 2"],
+        [3, [[2, 8]], "لما i تساوي 2 بنجمع 1 و7 ونخزّن 8 في a[2]"],
+        [4, [[1, 6]], "رقم الخانة هون 2 - 1 ، والقيمة الجديدة 8 - 2"]
+      ]
+    },
+    {
+      start: [3, 5, 2, 4, 1],
+      steps: [
+        [4, [[1, 8]], "عند i = 1 جمعنا 5 و3"],
+        [4, [[2, 10]], "عند i = 2 استخدمنا الـ 8 الجديدة وجمعنا معها 2"],
+        [4, [[3, 14]], "عند i = 3 جمعنا 4 و10"],
+        [4, [[4, 15]], "عند i = 4 جمعنا 1 و14"],
+        [7, [[0, 5]], "بعد الحلقة حسبنا 15 - 10"],
+        [8, [[3, 6]], "طرحنا 8 من 14 فصارت a[3] تساوي 6"]
+      ]
+    },
+    {
+      start: [2, 4, 6, 8],
+      steps: [
+        [4, [[3, 6]], "عند i = 3 نسخنا 6 من الخانة اللي قبلها"],
+        [4, [[2, 4]], "عند i = 2 نسخنا 4 من الخانة اللي قبلها"],
+        [4, [[1, 2]], "عند i = 1 نسخنا 2 من أول خانة"],
+        [7, [[0, 7]], "آخر خانة صار فيها 6 ، فحطينا 6 + 1 بأول خانة"]
+      ]
+    },
+    {
+      start: [3, 8, 2, 6, 4],
+      steps: [
+        [4, [[0, 6]], "عند i = 0 زدنا 3 على أول خانة"],
+        [4, [[2, 5]], "عند i = 2 زدنا 3 على الخانة الثالثة"],
+        [4, [[4, 7]], "عند i = 4 زدنا 3 على آخر خانة"],
+        [7, [[1, 2]], "بعد الحلقة حسبنا 7 - 5 وحطينا الناتج في a[1]"]
+      ]
+    },
+    {
+      start: [2, 5, 3, 7],
+      steps: [
+        [2, [], "بلشنا المجموع من صفر"],
+        [5, [], "عند i = 0 صار sum يساوي 2"],
+        [6, [[0, 0]], "حسبنا 2 - 2 فصارت أول خانة صفر"],
+        [5, [], "عند i = 1 أضفنا 5 فصار sum يساوي 7"],
+        [6, [[1, 2]], "حسبنا 7 - 5 فصارت الخانة الثانية 2"],
+        [5, [], "عند i = 2 أضفنا 3 فصار sum يساوي 10"],
+        [6, [[2, 7]], "حسبنا 10 - 3 فصارت الخانة الثالثة 7"],
+        [5, [], "عند i = 3 أضفنا 7 فصار sum يساوي 17"],
+        [6, [[3, 10]], "حسبنا 17 - 7 فصارت آخر خانة 10"]
+      ]
+    },
+    {
+      start: [5, 2, 0, 7, 0, 0],
+      steps: [
+        [3, [[2, 5]], "حسبنا 7 - 2 وحطينا 5 بآخر خانة بالصف الأول"],
+        [4, [[4, 5]], "جمعنا 5 وصفر وحطينا الناتج بالصف الثاني"],
+        [5, [[3, 0]], "حسبنا 5 - 5 فصارت أول خانة بالصف الثاني صفر"]
+      ]
+    },
+    {
+      start: [2, 4, 6, 1, 3, 5],
+      steps: [
+        [7, [[3, 7]], "عند col = 0 جمعنا 1 و6"],
+        [9, [[1, 7]], "الشرط صح ، فحطينا 7 - 0 في a[0][1]"],
+        [7, [[4, 10]], "عند col = 1 جمعنا 3 والـ 7 اللي كتبناها بالخطوة الماضية"],
+        [9, [[2, 9]], "الشرط صح ، فحطينا 10 - 1 في a[0][2]"],
+        [7, [[5, 7]], "عند col = 2 جمعنا 5 و2"],
+        [8, [], "الشرط هالمرة غلط لأن col تساوي 2 ، فبنكمّل بدون ما نكتب بالصف الأول"],
+        [13, [[0, 0]], "بعد الحلقة حسبنا 7 - 7 فصارت أول خانة صفر"]
+      ]
+    }
+  ];
+
+  const board = document.getElementById("board");
+  const checkButton = document.getElementById("check");
+  const nextButton = document.getElementById("next");
+  const restartButton = document.getElementById("restart");
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "button trace-toggle";
+  toggle.textContent = "تتبع الكود";
+  toggle.hidden = true;
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-controls", "trace-panel");
+const controls = nextButton.closest(".game-controls");
+const actions = document.createElement("div");
+actions.className = "trace-actions";
+
+controls.after(actions);
+actions.append(toggle, nextButton);
+  const panel = document.createElement("section");
+  panel.id = "trace-panel";
+  panel.className = "trace-panel";
+  panel.hidden = true;
+  panel.setAttribute("aria-labelledby", "trace-title");
+  panel.innerHTML = `
+    <h2 id="trace-title" tabindex="-1">الحل سطر سطر</h2>
+    <div class="trace-grid">
+      <pre class="trace-code" dir="ltr" tabindex="0"><code></code></pre>
+      <div>
+        <div class="trace-memory" dir="ltr" aria-label="القيم بهالخطوة"></div>
+        <p class="trace-note" role="status"></p>
+        <div class="trace-controls">
+          <button type="button" class="button" id="trace-back">الخطوة السابقة</button>
+          <button type="button" class="button gold" id="trace-next">الخطوة الجاية</button>
+          <output id="trace-count" dir="ltr"></output>
+        </div>
+      </div>
+    </div>
+  `;
+  board.after(panel);
+
+  const traceCode = panel.querySelector("code");
+  const memory = panel.querySelector(".trace-memory");
+  const note = panel.querySelector(".trace-note");
+  const back = panel.querySelector("#trace-back");
+  const forward = panel.querySelector("#trace-next");
+  const count = panel.querySelector("#trace-count");
+  let step = 0;
+
+  function renderTrace() {
+    const mission = missions[missionIndex];
+    const walk = walks[missionIndex];
+    const values = [...walk.start];
+    const current = walk.steps[step - 1];
+    const activeLine = current?.[0] ?? 1;
+    const touched = new Set();
+
+    walk.steps.slice(0, step).forEach(([, writes], index) => {
+      writes.forEach(([cell, value]) => {
+        if (index === step - 1 && values[cell] !== value) touched.add(cell);
+        values[cell] = value;
+      });
+    });
+
+    traceCode.replaceChildren(...mission.code.split("\n").map((line, index) => {
+      const row = document.createElement("span");
+      row.className = "trace-line";
+      row.classList.toggle("active", index + 1 === activeLine);
+      row.textContent = line || " ";
+      return row;
+    }));
+
+    const matrix = values.length > mission.columns;
+    memory.style.setProperty("--trace-columns", mission.columns);
+
+    memory.replaceChildren(...values.map((value, index) => {
+      const cell = document.createElement("div");
+      const address = document.createElement("small");
+      const number = document.createElement("strong");
+      const row = Math.floor(index / mission.columns);
+      const column = index % mission.columns;
+
+      cell.className = "trace-cell";
+      cell.classList.toggle("changed", touched.has(index));
+      address.textContent = matrix ? `[${row}][${column}]` : `[${index}]`;
+      number.textContent = value;
+      cell.append(address, number);
+      return cell;
+    }));
+
+    note.textContent = current?.[2] ?? "هاي القيم أول ما عرّفنا الأراي";
+    count.value = `${step + 1} / ${walk.steps.length + 1}`;
+    back.disabled = step === 0;
+    forward.disabled = step === walk.steps.length;
+  }
+
+  function closeTrace() {
+    panel.hidden = true;
+    toggle.hidden = true;
+    toggle.textContent = "ورّيني شو صار";
+    toggle.setAttribute("aria-expanded", "false");
+  }
+
+  checkButton.addEventListener("click", () => {
+    toggle.hidden = nextButton.hidden || !walks[missionIndex];
+  });
+
+  toggle.addEventListener("click", () => {
+    const opening = panel.hidden;
+    panel.hidden = !opening;
+    toggle.textContent = opening ? "سكّر الشرح" : "ورّيني شو صار";
+    toggle.setAttribute("aria-expanded", String(opening));
+
+    if (opening) {
+      step = 0;
+      renderTrace();
+      panel.querySelector("#trace-title").focus({ preventScroll: true });
+
+panel.scrollIntoView({
+  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "instant"
+    : "smooth",
+  block: "start"
+});
+    }
+  });
+
+  back.addEventListener("click", () => {
+    step--;
+    renderTrace();
+    if (back.disabled) forward.focus();
+  });
+
+  forward.addEventListener("click", () => {
+    step++;
+    renderTrace();
+    if (forward.disabled) back.focus();
+  });
+
+  nextButton.addEventListener("click", closeTrace);
+  restartButton.addEventListener("click", closeTrace);
+})();
+</script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080c1a">
+  <title>ساحة التدريب | مختبر المصفوفات</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <style>
+    .section-next {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: .75rem;
+      margin-top: 1.3rem;
+    }
+
+    @media (max-width: 480px) {
+      .section-next .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header id="start" class="wrap header" tabindex="-1">
+    <a class="brand" href="index.html">
+      <span class="logo" dir="ltr" aria-hidden="true">[ ]</span>
+      <span>مختبر المصفوفات <bdi dir="ltr">C++</bdi></span>
+    </a>
+    <a class="button" href="index.html">الشرح</a>
+  </header>
+
+  <main class="wrap practice" id="practice">
+    <section class="practice-intro">
+      <h1>ساحة التدريب</h1>
+      <p>اختار أي قسم وجرّب تحل ، وإذا غلطت رح يطلعلك تلميح</p>
+      <p>
+        اقرأ كل مقطع كأنه جوّا <bdi dir="ltr"><code>main</code></bdi>
+        ومعه <bdi dir="ltr"><code>#include &lt;iostream&gt;</code></bdi>
+        و<bdi dir="ltr"><code>using namespace std;</code></bdi>
+      </p>
+    </section>
+
+    <nav id="categories" class="categories" aria-label="أقسام التدريب"></nav>
+
+    <section class="lesson" aria-labelledby="category-title">
+      <div class="score-row">
+        <div>
+          <h2 id="category-title" tabindex="-1">الأساسيات</h2>
+          <p id="category-description"></p>
+        </div>
+
+        <div class="score">
+          <p id="score-text" role="status"></p>
+          <progress id="score-bar" value="0" max="10"
+                    aria-label="عدد الأجوبة الصح بالقسم"></progress>
+        </div>
+      </div>
+
+      <div class="questions" id="questions"></div>
+
+      <div class="section-next">
+        <button type="button" class="button gold" id="next-section" hidden>القسم الجاي</button>
+        
+      </div>
+
+      <noscript>شغّل JavaScript عشان تظهر الأسئلة وتقدر تجاوب عليها</noscript>
+    </section>
+
+    <section class="final-stage" aria-labelledby="final-title">
+      <h2 id="final-title" tabindex="-1">التحدي الأخير</h2>
+      <p id="final-lock">حل الأربعين سؤال صح عشان يفتح التحدي الأخير</p>
+
+      <div id="final-content" hidden>
+        <p id="final-question">أي رقم منحطه بآخر خانة عشان يطبع البرنامج 30؟</p>
+
+        <div class="terminal">
+          <pre dir="ltr"><code>int a[4] = {4, 7, 9, <span class="yellow">?</span>};
+a[1] += a[0];
+cout &lt;&lt; a[1] + a[2] + a[3];</code></pre>
+        </div>
+
+        <div class="choices" id="final-choices" role="group" aria-labelledby="final-question">
+          <button type="button" class="choice" data-value="6" aria-pressed="false">6</button>
+          <button type="button" class="choice" data-value="10" aria-pressed="false">10</button>
+          <button type="button" class="choice" data-value="14" aria-pressed="false">14</button>
+        </div>
+
+        <p class="feedback" id="final-note" role="status"></p>
+
+        <div class="reward" id="reward" hidden>
+          <img src="array-arcade.png" width="1536" height="1024" loading="lazy"
+               alt="روبوت المختبر رافع القطعة الذهبية">
+          <div>
+            <span class="reward-token" aria-hidden="true">✦</span>
+            <h3>القطعة الذهبية </h3>
+            <p>حلّيت الأربعين سؤال والتحدي الأخير</p>
+          </div>
+        </div>
+      </div>
+          <a class="game-entry" href="game.html">
+        <span class="game-entry-icon" aria-hidden="true">▶</span>
+        <span class="game-entry-copy">
+          <strong>ركّب الأراي</strong>
+          <small>١٠ جولات ، اسحب القطع وحط كل قيمة بخانتها</small>
+        </span>
+      </a>
+    </section>
+  </main>
+
+  <footer class="wrap community">
+    <div>
+      <h2 lang="en" dir="ltr">Our Community</h2>
+      <br>
+      <a class="button gold" href="https://chat.whatsapp.com/Kfh5KZkR3H5EGbZEELLpgW"
+         target="_blank" rel="noopener noreferrer">انضم عالواتساب</a>
+    </div>
+    <span class="community-token" aria-hidden="true">☎</span>
+  </footer>
+
+  <a id="back-top" class="back-top" href="#start" aria-label="اطلع لأول الصفحة" hidden>↑</a>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const categories = document.querySelector("#categories");
+      const gameLink = document.querySelector("#game-link");
+
+      function updateGameLink() {
+        const lastCategory = categories.lastElementChild;
+        gameLink.hidden = lastCategory?.getAttribute("aria-pressed") !== "true";
+      }
+
+      const observer = new MutationObserver(updateGameLink);
+      observer.observe(categories, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["aria-pressed"]
+      });
+
+      updateGameLink();
+    });
+  </script>
+</body>
+</html>
